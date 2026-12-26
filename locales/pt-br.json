@@ -2,12 +2,12 @@
     "error": {
         "activation_cost": "Você precisa de R$%s para aceitar esta missão...",
         "get_out_water": "Você precisa sair da água antes de plantar a bomba...",
-        "guards_dead": "Todos os guardas devem estar mortos para colocar a bomba...",
         "truck_moving": "Você não pode roubar um veículo enquanto ele está em movimento...",
         "missing_bomb": "Parece que você não tem uma bomba...",
         "active_police": "Você precisa de pelo menos %s policiais para ativar esta missão...",
         "already_active": "Alguém já está realizando uma missão...",
-        "no_truck_spawned": "Parece que há um problema ao criar o caminhão blindado..."
+        "no_truck_spawned": "Parece que há um problema ao criar o caminhão blindado...",
+        "truck_escaped": "O caminhão escapou! Missão fracassada."
     },
     "success": {
         "looted": "Você saqueou com sucesso o caminhão"
@@ -26,6 +26,8 @@
         "looting_truck": "Saqueando o caminhão...",
         "alert_title": "Tentativa de Roubo de Caminhão Blindado",
         "alert_desc": "Um caminhão blindado está sendo roubado!",
+        "mission_started": "Vá até o local indicado para encontrar o caminhão blindado",
+        "truck_blip": "Caminhão Blindado",
         "truck_spotted": "O caminhão foi avistado! Chegue até ele antes que mais alguém o faça!"
     }
 }
