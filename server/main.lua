@@ -89,8 +89,9 @@ local function spawnGuardInSeat(seat, weapon)
 end
 
 lib.callback.register('qbx_truckrobbery:server:spawnVehicle', function(source)
-	if not isMissionOwner(source) or isMissionAvailable or truck or spawning or not missionSpawn then return end
+	if not isMissionOwner(source) or isMissionAvailable or spawning or not missionSpawn then return end
 	if not isNear(source, missionSpawn.xyz, 300.0) then return end
+	if truck then return DoesEntityExist(truck) and NetworkGetNetworkIdFromEntity(truck) or nil end
 
     spawning = true
     local missionId = missionSequence
@@ -119,8 +120,10 @@ lib.callback.register('qbx_truckrobbery:server:spawnVehicle', function(source)
 			end
 			Wait(10000)
 		end
-		DeleteEntity(spawnedTruck)
+		if DoesEntityExist(spawnedTruck) then DeleteEntity(spawnedTruck) end
+		if missionId ~= missionSequence or truckState == TruckState.LOOTED then return end
 		exports.qbx_core:Notify(source, locale('error.truck_escaped'), 'error')
+		TriggerClientEvent('qbx_truckrobbery:client:missionEnded', source)
 	end)
     CreateThread(function()
         local closestPlayer = nil
@@ -141,7 +144,7 @@ RegisterNetEvent('qbx_truckrobbery:server:plantedBomb', function()
 	local source = source
 	local player = exports.qbx_core:GetPlayer(source)
 	if not player or player.PlayerData.job.type == 'leo' or not truck or not DoesEntityExist(truck) then return end
-	if not isNear(source, GetEntityCoords(truck), 6.0) then return end
+	if not isNear(source, GetEntityCoords(truck), 8.0) then return end
 	if truckState ~= TruckState.PLANTABLE then return end
 	if not exports.ox_inventory:RemoveItem(source, sharedConfig.bombItem, 1) then return end
     exports.qbx_core:Notify(source, locale('info.bomb_timer', config.timeToDetonation))
@@ -162,10 +165,11 @@ end)
 lib.callback.register('qbx_truckrobbery:server:giveReward', function(source)
 	local player = exports.qbx_core:GetPlayer(source)
 	if not player or player.PlayerData.job.type == 'leo' or not truck or not DoesEntityExist(truck) then return end
-	if not isNear(source, GetEntityCoords(truck), 6.0) then return end
+	if not isNear(source, GetEntityCoords(truck), 8.0) then return end
 	if truckState ~= TruckState.LOOTABLE then return end
 	truckState = TruckState.LOOTED
 	Entity(truck).state:set('truckstate', TruckState.LOOTED, true)
+	TriggerClientEvent('qbx_truckrobbery:client:missionEnded', missionSource)
     local cantCarryRewards = {}
     local cantCarryRewardsSize = 0
     for i = 1, #config.rewards do
@@ -191,6 +195,12 @@ end)
 AddEventHandler('playerDropped', function()
     if source ~= missionSource then return end
     if truck and DoesEntityExist(truck) then return end
+    missionSequence += 1
+    endMission()
+end)
+
+AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
+    if source ~= missionSource or truck then return end
     missionSequence += 1
     endMission()
 end)
